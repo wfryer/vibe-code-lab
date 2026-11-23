@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video soundtrack helper | Vibe code lab</title>
+<style>
+  :root {
+    --ink: #17302f;
+    --paper: #fbfaf6;
+    --teal: #0f6e74;
+    --teal-dark: #0a4f54;
+    --amber: #f2a900;
+    --line: #cfe0de;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    background: var(--teal);
+    color: #fff;
+    padding: 2.5rem 1.25rem 2rem;
+    border-bottom: 6px solid var(--amber);
+  }
+  .wrap { max-width: 44rem; margin: 0 auto; }
+  h1 { margin: 0 0 .5rem; font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; }
+  header p { margin: 0; font-size: 1.1rem; max-width: 38rem; }
+  main { padding: 2rem 1.25rem 1rem; }
+  h2 { font-size: 1.5rem; margin: 2rem 0 .5rem; color: var(--teal-dark); }
+  h2:first-child { margin-top: 0; }
+  ul.sites { list-style: none; margin: 0 0 1.5rem; padding: 0; border-top: 1px solid var(--line); }
+  ul.sites li { border-bottom: 1px solid var(--line); }
+  ul.sites a {
+    display: block;
+    padding: .9rem .25rem;
+    color: var(--teal-dark);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  ul.sites a:hover { background: #eef6f5; }
+  ul.sites .desc { display: block; font-weight: 400; font-size: .95rem; color: #46605e; }
+  a:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  main a { color: var(--teal-dark); }
+  .note {
+    background: #fff6dc;
+    border-left: 5px solid var(--amber);
+    padding: .75rem 1rem;
+    margin: 1.5rem 0;
+  }
+  ol li { margin-bottom: .5rem; }
+  footer { padding: 1rem 1.25rem 2.5rem; font-size: .95rem; color: #46605e; }
+  footer a { color: var(--teal-dark); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Video soundtrack helper</h1>
+    <p>How Claude and Claude Code helped find, choose, download, combine, and properly credit a jazz soundtrack for a video of our dogs through the year.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h2>The pages</h2>
+    <ul class="sites">
+      <li><a href="credits.html">Music credits page <span class="desc">The attribution page linked from the video description. Song pages, license text, and a copy button.</span></a></li>
+      <li><a href="mix-builder.html">Mix builder <span class="desc">Preview songs, check boxes, drag to reorder, watch the running time, and copy a ready-made Claude Code prompt. Previews stream from incompetech.com, so you need internet.</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=MWg1ho1u6lw">The video on YouTube <span class="desc">Our dogs through the year, with the finished soundtrack.</span></a></li>
+    </ul>
+
+    <h2>How it worked</h2>
+    <ol>
+      <li><strong>Claude</strong> searched for openly licensed jazz and pointed to Kevin MacLeod's Creative Commons catalog at incompetech.com.</li>
+      <li>The first songs were not peppy enough, so Claude built the <a href="mix-builder.html">mix builder</a>. It adds up the time of the songs you check, so you know when you have enough for your video.</li>
+      <li><strong>Claude Code</strong>, running in Terminal on a laptop, downloaded the chosen songs with <code>curl</code> and joined them into one MP3 with <code>ffmpeg</code>.</li>
+      <li><strong>Claude</strong> drafted the <a href="credits.html">credits page</a> and the text for the video description.</li>
+    </ol>
+
+    <p class="note"><strong>Check the AI's work.</strong> The first credits page Claude made linked to license pages instead of the songs themselves. It was caught and fixed. "Free to use" music usually comes with conditions, and a person should confirm the credit and license on the creator's own site.</p>
+
+    <h2>About Wes Fryer</h2>
+    <p><a href="https://www.wesfryer.com/">Dr. Wes Fryer</a> is a middle school STEM and media literacy teacher at Providence Day School in Charlotte, North Carolina, where he teaches Computer Applications, Web Design, Coding, and Broadcast Media. He has more than 30 years of K-16 teaching and leadership experience, holds a Ph.D. in Curriculum and Instruction from Texas Tech University, and is affiliated faculty with the Media Education Lab. He co-hosts the EdTech Situation Room podcast with Jason Neiffer.</p>
+    <p>Wes vibe codes small web projects with AI tools and shares them here so students and teachers can open them, compare them, and remix them.</p>
+
+    <p><a href="../">Back to Vibe code lab</a></p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Music in the video: songs by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), licensed under Creative Commons: By Attribution. See the <a href="credits.html">credits page</a> for each song.<br>
+    These pages are licensed by <a href="https://www.wesfryer.com/">Dr. Wesley Fryer</a> under an MIT license.
+    If you reuse or remix them, please include attribution, and <a href="https://wesfryer.com/contact/">let me know</a>!
+  </div>
+</footer>
+</body>
+</html>

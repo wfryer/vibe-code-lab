@@ -17,11 +17,22 @@ Four AI tools were each asked to turn our class's copyright game peer review res
 
 [Full documentation of this project](https://docs.google.com/document/d/1NrVBo4o9FFcLz_GgXTgTifrn9Cw2QPyiJx_r1Omr0mI/edit?usp=sharing)
 
+### Video soundtrack helper
+
+How Claude and Claude Code helped find, choose, download, combine, and properly credit a jazz soundtrack for a video of our dogs through the year. [Open the project page](https://wfryer.github.io/vibe-code-lab/video-soundtrack-helper/).
+
+- [Music credits page](https://wfryer.github.io/vibe-code-lab/video-soundtrack-helper/credits.html)
+- [Mix builder](https://wfryer.github.io/vibe-code-lab/video-soundtrack-helper/mix-builder.html) (preview songs, reorder them, and copy a Claude Code prompt)
+
 ## How to add a new project
 
 1. Make a new folder with a short, lowercase name.
 2. Put the HTML file or files inside it.
 3. Add a link to the new folder in `index.html` and in this README.
+
+## About
+
+[Dr. Wes Fryer](https://www.wesfryer.com/) is a middle school STEM and media literacy teacher at Providence Day School in Charlotte, North Carolina, where he teaches Computer Applications, Web Design, Coding, and Broadcast Media. He has more than 30 years of K-16 teaching and leadership experience, holds a Ph.D. in Curriculum and Instruction from Texas Tech University, and is affiliated faculty with the Media Education Lab. He co-hosts the EdTech Situation Room podcast with Jason Neiffer.
 
 ## License
 
