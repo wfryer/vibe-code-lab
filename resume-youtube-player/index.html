@@ -179,8 +179,9 @@
     </div>
   </div>
 
-  <div style="margin-top:.75rem">
+  <div class="row" style="margin-top:.75rem; flex-wrap:wrap">
     <button type="button" class="secondary" id="copyLink">Copy resume link</button>
+    <button type="button" class="secondary" id="copyPlain">Copy video link</button>
   </div>
   <div id="linkbox" class="row">
     <label class="sr" for="linkOut">Resume link</label>
@@ -202,11 +203,25 @@
 
   <p class="note" id="storageNote" hidden>This browser is not allowing the page to save your place. Private browsing mode can cause this.</p>
   <p class="note">Your place is saved on this device and in this browser only. To move between devices, tap Copy resume link, send it to yourself, and open it on the other device.</p>
+
+  <h2>About this project</h2>
+  <p>I wanted to listen to a four hour podcast on YouTube across a phone and an Apple TV, and the place I stopped kept getting lost. Claude helped me build this single page to fix that. It plays any YouTube video that allows embedding, remembers your spot, and adds big skip buttons that are easier than dragging the slider on a very long video.</p>
+  <ul>
+    <li><strong>Resume link</strong> copies a link to this page that starts at your current time.</li>
+    <li><strong>Video link</strong> copies the plain YouTube link with no time, for sharing or opening in the YouTube app.</li>
+    <li><strong>Privacy:</strong> there are no accounts and no server. Your saved places stay in your own browser. The video itself is played by the YouTube embedded player, which follows YouTube's own rules.</li>
+    <li><strong>Limits:</strong> the page cannot read your YouTube watch history, and saved places do not sync between devices on their own.</li>
+  </ul>
+
+  <h2>About Wes Fryer</h2>
+  <p><a href="https://www.wesfryer.com/">Dr. Wes Fryer</a> is a middle school STEM and media literacy teacher at Providence Day School in Charlotte, North Carolina, where he teaches Computer Applications, Web Design, Coding, and Broadcast Media. He has more than 30 years of K-16 teaching and leadership experience, holds a Ph.D. in Curriculum and Instruction from Texas Tech University, and is affiliated faculty with the Media Education Lab. He co-hosts the EdTech Situation Room podcast with Jason Neiffer.</p>
 </main>
 
 <footer>
   <div class="wrap">
-    Built with Claude for <a href="https://www.wesfryer.com/">Dr. Wes Fryer</a>. Shared under an MIT license in the <a href="https://github.com/wfryer/vibe-code-lab">Vibe code lab</a>. Video playback is provided by the YouTube embedded player.
+    Built with Claude. Video playback is provided by the YouTube embedded player.<br>
+    These pages are licensed by <a href="https://www.wesfryer.com/">Dr. Wesley Fryer</a> under an MIT license.
+    If you reuse or remix them, please include attribution, and <a href="https://wesfryer.com/contact/">let me know</a>!
   </div>
 </footer>
 
@@ -606,20 +621,30 @@
     try { if (player && player.setPlaybackRate) player.setPlaybackRate(data.speed); } catch (e) {}
   });
 
+  function showAndCopy(link, okMessage) {
+    var box = $('linkbox');
+    var out = $('linkOut');
+    box.style.display = 'flex';
+    out.value = link;
+    var done = function () { setStatus(okMessage); };
+    var fail = function () { out.focus(); out.select(); setStatus('Select and copy the link shown below.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, fail);
+    } else { fail(); }
+  }
+
   $('copyLink').addEventListener('click', function () {
     if (!currentId) { setStatus('Load a video first.', true); return; }
     saveNow();
     var base = location.origin + location.pathname;
     var link = base + '?v=' + encodeURIComponent(currentId) + '&t=' + Math.floor(curTime());
-    var box = $('linkbox');
-    var out = $('linkOut');
-    box.style.display = 'flex';
-    out.value = link;
-    var done = function () { setStatus('Link copied. Open it on any device to start at ' + fmt(curTime()) + '.'); };
-    var fail = function () { out.focus(); out.select(); setStatus('Select and copy the link shown below.'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(link).then(done, fail);
-    } else { fail(); }
+    showAndCopy(link, 'Resume link copied. Open it on any device to start at ' + fmt(curTime()) + '.');
+  });
+
+  $('copyPlain').addEventListener('click', function () {
+    if (!currentId) { setStatus('Load a video first.', true); return; }
+    showAndCopy('https://www.youtube.com/watch?v=' + encodeURIComponent(currentId),
+      'Video link copied. It is the original YouTube link with no time.');
   });
 
   // startup
