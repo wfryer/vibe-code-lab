@@ -26,7 +26,13 @@ How Claude and Claude Code helped find, choose, download, combine, and properly 
 
 ### Resume YouTube player
 
-A web player for very long YouTube videos. It remembers where you stopped, has big skip buttons (back and forward 15 seconds up to 10 minutes), a jump-to-time box, speed control, and optional tap-to-jump chapters. Your place is saved in your own browser, and a "copy resume link" button lets you pick up on another device. [Open the player](https://wfryer.github.io/vibe-code-lab/resume-youtube-player/).
+A web player for very long YouTube videos, built with Claude after a four hour podcast kept losing its place when switching between an Apple TV and a phone. [Open the player](https://wfryer.github.io/vibe-code-lab/resume-youtube-player/).
+
+- **Remembers where you stopped.** Paste a YouTube link and the page saves your spot every few seconds, then picks up there the next time you open it. It keeps a list of your videos, each with its own saved place.
+- **Skips around easily.** Big buttons jump back or forward 15 seconds, 1 minute, 5 minutes, or 10 minutes. There is also a jump-to-time box, a speed control, and optional tap-to-jump chapters if you paste the timestamps from a video description.
+- **Copies links.** "Copy resume link" makes a link that starts at your current time, for opening the video on another device. "Copy video link" copies the plain YouTube link with no time.
+- **Stays private.** There are no accounts and no server. Saved places stay in your own browser, so they do not sync between devices by themselves, and the page cannot read your YouTube watch history.
+- **Works only for embeddable videos.** The video plays in the YouTube embedded player, so a video whose owner blocks embedding will not play here.
 
 ## How to add a new project
 
