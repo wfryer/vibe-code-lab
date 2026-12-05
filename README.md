@@ -24,6 +24,10 @@ How Claude and Claude Code helped find, choose, download, combine, and properly 
 - [Music credits page](https://wfryer.github.io/vibe-code-lab/video-soundtrack-helper/credits.html)
 - [Mix builder](https://wfryer.github.io/vibe-code-lab/video-soundtrack-helper/mix-builder.html) (preview songs, reorder them, and copy a Claude Code prompt)
 
+### Resume YouTube player
+
+A web player for very long YouTube videos. It remembers where you stopped, has big skip buttons (back and forward 15 seconds up to 10 minutes), a jump-to-time box, speed control, and optional tap-to-jump chapters. Your place is saved in your own browser, and a "copy resume link" button lets you pick up on another device. [Open the player](https://wfryer.github.io/vibe-code-lab/resume-youtube-player/).
+
 ## How to add a new project
 
 1. Make a new folder with a short, lowercase name.

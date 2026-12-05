@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resume YouTube player | Vibe code lab</title>
+<style>
+  :root {
+    --ink: #17302f;
+    --paper: #fbfaf6;
+    --teal: #0f6e74;
+    --teal-dark: #0a4f54;
+    --amber: #f2a900;
+    --line: #cfe0de;
+    --soft: #eef6f5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  header {
+    background: var(--teal);
+    color: #fff;
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 6px solid var(--amber);
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; }
+  h1 { margin: 0 0 .25rem; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.15; }
+  header p { margin: 0; font-size: 1rem; }
+  header a { color: #fff; }
+  main { padding: 1.25rem 1.25rem 1rem; }
+  h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; color: var(--teal-dark); }
+  label { display: block; font-weight: 600; margin-bottom: .25rem; }
+  .row { display: flex; gap: .5rem; }
+  input[type="text"], select {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 1rem; /* 16px or larger stops iOS from zooming on focus */
+    padding: .65rem .75rem;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+  select { flex: 0 0 auto; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    min-height: 48px;
+    padding: .5rem .9rem;
+    border: 2px solid var(--teal);
+    border-radius: 8px;
+    background: var(--teal);
+    color: #fff;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.secondary { background: #fff; color: var(--teal-dark); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: 2px;
+  }
+  .player-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 1rem;
+  }
+  .player-box iframe, .player-box #player { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .placeholder {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #cfe0de; text-align: center; padding: 1rem; font-size: 1.05rem;
+  }
+  #title { font-weight: 700; font-size: 1.1rem; margin: .75rem 0 .25rem; overflow-wrap: anywhere; }
+  .readout { font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 700; color: var(--teal-dark); }
+  progress { width: 100%; height: 12px; margin: .35rem 0; accent-color: var(--teal); }
+  #status { min-height: 1.5em; margin: .25rem 0; color: #46605e; }
+  #status.error { color: #9b1c1c; font-weight: 600; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: .5rem; }
+  .grid4 button { padding: .5rem .25rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: .75rem; }
+  .tools .field { flex: 1 1 10rem; }
+  #linkbox { margin-top: .5rem; display: none; }
+  details { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; background: #fff; margin-top: 1rem; }
+  summary { font-weight: 700; color: var(--teal-dark); cursor: pointer; min-height: 32px; }
+  textarea {
+    width: 100%; min-height: 7rem; font: inherit; font-size: 1rem; padding: .6rem;
+    border: 2px solid var(--line); border-radius: 8px; margin-top: .5rem;
+  }
+  #nowChapter { font-weight: 600; margin: .5rem 0 0; }
+  ul.list { list-style: none; margin: .5rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+  ul.list li { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+  ul.list li.current { background: #fff6dc; }
+  ul.list .go {
+    flex: 1; text-align: left; background: transparent; color: var(--teal-dark);
+    border: 0; border-radius: 0; font-weight: 600; padding: .6rem .5rem; min-height: 48px;
+  }
+  ul.list .go small { display: block; font-weight: 400; color: #46605e; }
+  ul.list .del {
+    flex: 0 0 auto; background: transparent; color: #9b1c1c; border: 0; border-radius: 0; min-width: 48px;
+  }
+  .note {
+    background: #fff6dc; border-left: 5px solid var(--amber);
+    padding: .75rem 1rem; margin: 1.5rem 0 0;
+  }
+  footer { padding: 1rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); font-size: .95rem; color: #46605e; }
+  footer a, main a { color: var(--teal-dark); }
+  .sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Resume YouTube player</h1>
+    <p>Remembers where you stopped, with big skip buttons for very long videos. Part of the <a href="../">Vibe code lab</a>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <form id="loadForm">
+    <label for="urlInput">Paste a YouTube link</label>
+    <div class="row">
+      <input id="urlInput" type="text" inputmode="url" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=...">
+      <button type="submit">Load</button>
+    </div>
+  </form>
+
+  <div class="player-box">
+    <div id="player"></div>
+    <div class="placeholder" id="placeholder">Paste a link above and tap Load.</div>
+  </div>
+
+  <div id="title"></div>
+  <div class="readout" id="readout" aria-hidden="true">0:00 / 0:00</div>
+  <progress id="bar" value="0" max="100" aria-label="Progress through the video"></progress>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <h2>Skip around</h2>
+  <div class="grid4" id="backRow">
+    <button type="button" class="secondary" data-delta="-600" aria-label="Back 10 minutes">-10m</button>
+    <button type="button" class="secondary" data-delta="-300" aria-label="Back 5 minutes">-5m</button>
+    <button type="button" class="secondary" data-delta="-60" aria-label="Back 1 minute">-1m</button>
+    <button type="button" class="secondary" data-delta="-15" aria-label="Back 15 seconds">-15s</button>
+  </div>
+  <div class="grid4" id="fwdRow">
+    <button type="button" data-delta="15" aria-label="Forward 15 seconds">+15s</button>
+    <button type="button" data-delta="60" aria-label="Forward 1 minute">+1m</button>
+    <button type="button" data-delta="300" aria-label="Forward 5 minutes">+5m</button>
+    <button type="button" data-delta="600" aria-label="Forward 10 minutes">+10m</button>
+  </div>
+
+  <div class="tools">
+    <form class="field" id="jumpForm">
+      <label for="jumpInput">Jump to time</label>
+      <div class="row">
+        <input id="jumpInput" type="text" inputmode="numbers" autocomplete="off" placeholder="1:23:45">
+        <button type="submit" class="secondary">Go</button>
+      </div>
+    </form>
+    <div class="field" style="flex:0 0 auto">
+      <label for="speed">Speed</label>
+      <select id="speed">
+        <option value="1">1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="1.75">1.75x</option>
+        <option value="2">2x</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-top:.75rem">
+    <button type="button" class="secondary" id="copyLink">Copy resume link</button>
+  </div>
+  <div id="linkbox" class="row">
+    <label class="sr" for="linkOut">Resume link</label>
+    <input id="linkOut" type="text" readonly>
+  </div>
+
+  <details id="chapterBox">
+    <summary>Chapters (optional)</summary>
+    <p>On YouTube, open the video description and copy the list of timestamps. Paste it here to get tap-to-jump chapters.</p>
+    <label class="sr" for="chapterText">Pasted chapter timestamps</label>
+    <textarea id="chapterText" placeholder="0:00 Introduction&#10;12:34 Next topic"></textarea>
+    <p id="nowChapter"></p>
+    <ul class="list" id="chapterList"></ul>
+  </details>
+
+  <h2>Your videos</h2>
+  <ul class="list" id="library"></ul>
+  <p id="emptyLib">Videos you watch here will be listed, so you can pick one up again.</p>
+
+  <p class="note" id="storageNote" hidden>This browser is not allowing the page to save your place. Private browsing mode can cause this.</p>
+  <p class="note">Your place is saved on this device and in this browser only. To move between devices, tap Copy resume link, send it to yourself, and open it on the other device.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    Built with Claude for <a href="https://www.wesfryer.com/">Dr. Wes Fryer</a>. Shared under an MIT license in the <a href="https://github.com/wfryer/vibe-code-lab">Vibe code lab</a>. Video playback is provided by the YouTube embedded player.
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'resume-yt-player-v1';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // storage
+  var data = { videos: {}, speed: 1 };
+  var storageOk = true;
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        data.videos = parsed.videos || {};
+        data.speed = parsed.speed || 1;
+      }
+    }
+    localStorage.setItem(KEY + '-probe', '1');
+    localStorage.removeItem(KEY + '-probe');
+  } catch (e) { storageOk = false; }
+  if (!storageOk) $('storageNote').hidden = false;
+
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { storageOk = false; $('storageNote').hidden = false; }
+  }
+
+  // helpers
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    var mm = (h > 0 && m < 10 ? '0' : '') + m;
+    return (h > 0 ? h + ':' : '') + mm + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function parseTime(str) {
+    var s = String(str || '').trim().toLowerCase();
+    if (!s) return null;
+    if (s.indexOf(':') !== -1) {
+      var parts = s.split(':');
+      if (parts.length > 3) return null;
+      var total = 0;
+      for (var i = 0; i < parts.length; i++) {
+        if (!/^\d+$/.test(parts[i])) return null;
+        total = total * 60 + Number(parts[i]);
+      }
+      return total;
+    }
+    if (/^\d+$/.test(s)) return Number(s);
+    var m = s.match(/^(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?$/);
+    if (m && (m[1] || m[2] || m[3])) {
+      return (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
+    }
+    return null;
+  }
+
+  function parseVideo(input) {
+    var s = String(input || '').trim();
+    if (!s) return null;
+    if (/^[\w-]{11}$/.test(s)) return { id: s, t: null };
+    try {
+      var u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s);
+      var host = u.hostname.replace(/^www\.|^m\./, '');
+      var id = null;
+      if (host === 'youtu.be') {
+        id = u.pathname.split('/')[1];
+      } else if (host === 'youtube.com' || host === 'music.youtube.com') {
+        id = u.searchParams.get('v');
+        if (!id) {
+          var seg = u.pathname.split('/');
+          if (['embed', 'live', 'shorts', 'v'].indexOf(seg[1]) !== -1) id = seg[2];
+        }
+      }
+      if (id && /^[\w-]{11}$/.test(id)) {
+        var t = parseTime(u.searchParams.get('t') || u.searchParams.get('start'));
+        return { id: id, t: t };
+      }
+    } catch (e) { /* fall through */ }
+    return null;
+  }
+
+  function setStatus(msg, isError) {
+    var el = $('status');
+    el.textContent = msg || '';
+    el.className = isError ? 'error' : '';
+  }
+
+  // player
+  var player = null;
+  var apiReady = false;
+  var pending = null;     // { id, start } waiting for the API script
+  var currentId = null;
+  var started = false;    // true once playback has begun for the current video
+  var tickCount = 0;
+  var lastChapterIdx = -2;
+  var chapters = [];
+
+  var tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = function () { setStatus('Could not load the YouTube player. Check your connection and reload.', true); };
+  document.head.appendChild(tag);
+
+  window.onYouTubeIframeAPIReady = function () {
+    apiReady = true;
+    if (pending) { var p = pending; pending = null; openVideo(p.id, p.start); }
+  };
+
+  function entryFor(id) {
+    if (!data.videos[id]) data.videos[id] = { title: '', pos: 0, dur: 0, updated: Date.now(), chapters: '' };
+    return data.videos[id];
+  }
+
+  function openVideo(id, startAt) {
+    var entry = data.videos[id];
+    var start = startAt != null ? startAt : (entry && entry.pos) || 0;
+    currentId = id;
+    started = false;
+    lastChapterIdx = -2;
+    $('placeholder').style.display = 'none';
+    $('title').textContent = (entry && entry.title) || '';
+
+    if (!apiReady) {
+      pending = { id: id, start: start };
+      setStatus('Loading the player...');
+      return;
+    }
+    entryFor(id).pos = start;
+    persist();
+
+    if (player && player.cueVideoById) {
+      player.cueVideoById({ videoId: id, startSeconds: Math.floor(start) });
+    } else {
+      player = new YT.Player('player', {
+        videoId: id,
+        playerVars: { playsinline: 1, rel: 0, start: Math.floor(start) },
+        events: { onReady: onReady, onStateChange: onState, onError: onError }
+      });
+    }
+    loadChaptersUI();
+    renderLibrary();
+    updateReadout();
+    setStatus(start > 0 ? 'Ready to resume at ' + fmt(start) + '. Tap play.' : 'Ready. Tap play.');
+  }
+
+  function onReady() {
+    try { player.setPlaybackRate(Number(data.speed) || 1); } catch (e) {}
+    captureMeta();
+  }
+
+  function captureMeta() {
+    if (!player || !currentId || !player.getVideoData) return;
+    try {
+      var d = player.getVideoData();
+      var entry = entryFor(currentId);
+      if (d && d.title && entry.title !== d.title) { entry.title = d.title; $('title').textContent = d.title; }
+      var dur = player.getDuration();
+      if (dur > 0) entry.dur = dur;
+      persist();
+      renderLibrary();
+    } catch (e) {}
+  }
+
+  function onState(ev) {
+    var S = YT.PlayerState;
+    if (ev.data === S.PLAYING) {
+      started = true;
+      try { player.setPlaybackRate(Number(data.speed) || 1); } catch (e) {}
+      captureMeta();
+      setStatus('');
+    } else if (ev.data === S.PAUSED) {
+      saveNow();
+    } else if (ev.data === S.ENDED) {
+      var entry = entryFor(currentId);
+      entry.pos = 0;
+      entry.finished = true;
+      entry.updated = Date.now();
+      persist();
+      renderLibrary();
+      setStatus('Finished. Your saved place was reset to the start.');
+    }
+  }
+
+  function onError(ev) {
+    var code = ev.data;
+    var link = 'https://www.youtube.com/watch?v=' + currentId;
+    var msg = 'The video could not play here (error ' + code + ').';
+    if (code === 101 || code === 150) msg = 'The owner of this video does not allow it to play outside YouTube.';
+    if (code === 100) msg = 'This video was not found. It may be private or removed.';
+    if (code === 2) msg = 'That does not look like a valid video link.';
+    setStatus(msg + ' Open it on YouTube instead: ' + link, true);
+  }
+
+  function playerState() {
+    try { return player && player.getPlayerState ? player.getPlayerState() : -1; } catch (e) { return -1; }
+  }
+
+  function curTime() {
+    var st = playerState();
+    if (player && (st === 1 || st === 2 || st === 3)) {
+      try { return player.getCurrentTime() || 0; } catch (e) {}
+    }
+    var entry = currentId && data.videos[currentId];
+    return (entry && entry.pos) || 0;
+  }
+
+  function duration() {
+    var entry = currentId && data.videos[currentId];
+    var d = 0;
+    try { d = player && player.getDuration ? player.getDuration() : 0; } catch (e) {}
+    return d > 0 ? d : (entry && entry.dur) || 0;
+  }
+
+  function saveNow() {
+    if (!currentId || !started) return;
+    var t = curTime();
+    if (!(t > 0)) return;
+    var entry = entryFor(currentId);
+    entry.pos = t;
+    entry.finished = false;
+    entry.updated = Date.now();
+    persist();
+  }
+
+  function seekTo(target) {
+    if (!player || !currentId) { setStatus('Load a video first.', true); return; }
+    var dur = duration();
+    target = Math.max(0, dur > 0 ? Math.min(target, dur - 1) : target);
+    try { player.seekTo(target, true); } catch (e) {}
+    var entry = entryFor(currentId);
+    entry.pos = target;
+    entry.finished = false;
+    entry.updated = Date.now();
+    persist();
+    updateReadout();
+    renderLibrary();
+  }
+
+  // display
+  function updateReadout() {
+    var t = currentId ? curTime() : 0;
+    var d = currentId ? duration() : 0;
+    $('readout').textContent = fmt(t) + ' / ' + fmt(d);
+    var pct = d > 0 ? Math.min(100, (t / d) * 100) : 0;
+    $('bar').value = pct;
+    $('bar').setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d));
+    updateChapterHighlight(t);
+  }
+
+  setInterval(function () {
+    updateReadout();
+    if (playerState() === 1) {
+      tickCount++;
+      if (tickCount % 5 === 0) saveNow();
+    }
+  }, 1000);
+
+  // save when the page is hidden or closed (switching apps on a phone)
+  document.addEventListener('visibilitychange', function () { if (document.hidden) saveNow(); });
+  window.addEventListener('pagehide', saveNow);
+
+  // chapters
+  function parseChapters(text) {
+    var out = [];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var m = line.match(/(\d{1,2}(?::\d{2}){1,2})/);
+      if (!m) return;
+      var t = parseTime(m[1]);
+      if (t == null) return;
+      var title = line.replace(m[1], '').replace(/^[\s()\[\]\-\u2013\u2014:]+|[\s()\[\]\-\u2013\u2014:]+$/g, '');
+      out.push({ t: t, title: title || 'Chapter at ' + fmt(t) });
+    });
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  function loadChaptersUI() {
+    var entry = currentId && data.videos[currentId];
+    $('chapterText').value = (entry && entry.chapters) || '';
+    renderChapters();
+  }
+
+  function renderChapters() {
+    var entry = currentId && data.videos[currentId];
+    chapters = parseChapters(entry ? entry.chapters : '');
+    var ul = $('chapterList');
+    ul.textContent = '';
+    chapters.forEach(function (c, i) {
+      var li = document.createElement('li');
+      li.dataset.idx = i;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'go';
+      b.textContent = c.title;
+      var small = document.createElement('small');
+      small.textContent = fmt(c.t);
+      b.appendChild(small);
+      b.addEventListener('click', function () { seekTo(c.t); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    lastChapterIdx = -2;
+    updateChapterHighlight(currentId ? curTime() : 0);
+  }
+
+  function updateChapterHighlight(t) {
+    var idx = -1;
+    for (var i = 0; i < chapters.length; i++) { if (chapters[i].t <= t) idx = i; }
+    if (idx === lastChapterIdx) return;
+    lastChapterIdx = idx;
+    var items = $('chapterList').children;
+    for (var j = 0; j < items.length; j++) items[j].classList.toggle('current', j === idx);
+    $('nowChapter').textContent = idx >= 0 ? 'Now: ' + chapters[idx].title : '';
+  }
+
+  $('chapterText').addEventListener('input', function () {
+    if (!currentId) return;
+    entryFor(currentId).chapters = this.value;
+    persist();
+    renderChapters();
+  });
+
+  // library
+  function renderLibrary() {
+    var ul = $('library');
+    ul.textContent = '';
+    var ids = Object.keys(data.videos).sort(function (a, b) { return data.videos[b].updated - data.videos[a].updated; });
+    $('emptyLib').style.display = ids.length ? 'none' : '';
+    ids.forEach(function (id) {
+      var v = data.videos[id];
+      var li = document.createElement('li');
+      if (id === currentId) li.classList.add('current');
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'go';
+      go.textContent = v.title || 'Video ' + id;
+      var small = document.createElement('small');
+      small.textContent = v.finished ? 'Finished' : 'Resume at ' + fmt(v.pos) + (v.dur ? ' of ' + fmt(v.dur) : '');
+      go.appendChild(small);
+      go.addEventListener('click', function () {
+        saveNow();
+        openVideo(id, null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', 'Remove ' + (v.title || id) + ' from the list');
+      del.addEventListener('click', function () {
+        delete data.videos[id];
+        persist();
+        renderLibrary();
+        setStatus('Removed from your list.');
+      });
+      li.appendChild(go);
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+
+  // controls
+  $('loadForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = parseVideo($('urlInput').value);
+    if (!v) { setStatus('That does not look like a YouTube link. Try copying it again.', true); return; }
+    saveNow();
+    openVideo(v.id, v.t);
+    $('urlInput').value = '';
+    $('urlInput').blur();
+  });
+
+  document.querySelectorAll('[data-delta]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!currentId) { setStatus('Load a video first.', true); return; }
+      seekTo(curTime() + Number(b.getAttribute('data-delta')));
+    });
+  });
+
+  $('jumpForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = parseTime($('jumpInput').value);
+    if (t == null) { setStatus('Type a time like 1:23:45 or 83:45.', true); return; }
+    seekTo(t);
+    $('jumpInput').value = '';
+    $('jumpInput').blur();
+  });
+
+  $('speed').value = String(data.speed);
+  if ($('speed').value !== String(data.speed)) $('speed').value = '1';
+  $('speed').addEventListener('change', function () {
+    data.speed = Number(this.value) || 1;
+    persist();
+    try { if (player && player.setPlaybackRate) player.setPlaybackRate(data.speed); } catch (e) {}
+  });
+
+  $('copyLink').addEventListener('click', function () {
+    if (!currentId) { setStatus('Load a video first.', true); return; }
+    saveNow();
+    var base = location.origin + location.pathname;
+    var link = base + '?v=' + encodeURIComponent(currentId) + '&t=' + Math.floor(curTime());
+    var box = $('linkbox');
+    var out = $('linkOut');
+    box.style.display = 'flex';
+    out.value = link;
+    var done = function () { setStatus('Link copied. Open it on any device to start at ' + fmt(curTime()) + '.'); };
+    var fail = function () { out.focus(); out.select(); setStatus('Select and copy the link shown below.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, fail);
+    } else { fail(); }
+  });
+
+  // startup
+  renderLibrary();
+  var params = new URLSearchParams(location.search);
+  var fromUrl = params.get('v') ? parseVideo(params.get('v')) : null;
+  if (fromUrl) {
+    var tParam = parseTime(params.get('t'));
+    openVideo(fromUrl.id, tParam != null ? tParam : null);
+  } else {
+    var recent = Object.keys(data.videos).sort(function (a, b) { return data.videos[b].updated - data.videos[a].updated; })[0];
+    if (recent) openVideo(recent, null);
+  }
+})();
+</script>
+</body>
+</html>
